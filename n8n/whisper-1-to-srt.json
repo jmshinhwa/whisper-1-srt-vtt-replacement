@@ -1,0 +1,101 @@
+{
+  "name": "whisper-1 replacement: a link in, an SRT file out",
+  "nodes": [
+    {
+      "id": "5d1c1a10-0001-4000-8000-000000000001",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "5d1c1a10-0001-4000-8000-000000000002",
+      "name": "Your recording",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "url",
+              "value": "https://images-assets.nasa.gov/video/Breaking%20Barriers%20Dorothy%20J.%20Vaughan%20(Narrated%20by%20Octavia%20Spencer)/Breaking%20Barriers%20Dorothy%20J.%20Vaughan%20(Narrated%20by%20Octavia%20Spencer)~mobile.mp4",
+              "type": "string"
+            },
+            {
+              "id": "a2",
+              "name": "language",
+              "value": "auto",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "5d1c1a10-0001-4000-8000-000000000003",
+      "name": "SRT from the link",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/rulestamp~speech-to-text-audio-video/run-sync?outputRecordKey=transcript-1.srt",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ urls: [$json.url], language: $json.language }) }}",
+        "options": {
+          "timeout": 300000,
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "srt"
+            }
+          }
+        }
+      },
+      "notes": "Header Auth: name Authorization, value Bearer YOUR_APIFY_TOKEN",
+      "notesInFlow": true
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Your recording",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Your recording": {
+      "main": [
+        [
+          {
+            "node": "SRT from the link",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {},
+  "pinData": {}
+}

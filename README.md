@@ -23,10 +23,43 @@ Read in OpenAI's documentation on December 30, 2026: [deprecations](https://deve
 | Works after February 26, 2027 | no | yes | yes |
 | SRT and VTT | yes | no | yes |
 | Start and end times | segment and word | no | segment |
+| Who is speaking | no | no | yes, on request |
 | Largest file | 25 MB | 25 MB | 300 MB, 4 hours |
-| Price per minute | $0.006 | $0.0045 | $0.0025 per minute of speech, plus $0.001 per call |
+| Price per minute | $0.006 | $0.0045 | $0.0025 per minute of speech, plus $0.001 per call. With speakers $0.008, plus $0.002 per call |
 
 `gpt-4o-transcribe`, `gpt-4o-mini-transcribe`, `gpt-4o-transcribe-diarize` and the `/v1/audio/translations` endpoint end on the same day.
+
+## `gpt-4o-transcribe-diarize` ends too: who said what
+
+It is the one model for which OpenAI's guide shows speaker labels. It shuts down on the same February 26, 2027, and the models OpenAI names in its place are `gpt-transcribe` and `gpt-live-transcribe`. In the guide, the example for speaker labels still uses the old model (read on December 30, 2026).
+
+Here it is one more word in the same call:
+
+```bash
+curl -X POST \
+  "https://api.apify.com/v2/acts/rulestamp~speech-to-text-audio-video/run-sync?outputRecordKey=transcript-1.srt" \
+  -H "Authorization: Bearer $APIFY_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"urls":["https://example.com/interview.mp3"],"speakers":true}'
+```
+
+```
+16
+00:01:02,710 --> 00:01:04,830
+[Speaker 1] Welcome, John, to Gravity Assist.
+
+17
+00:01:05,610 --> 00:01:06,530
+[Speaker 2] Thank you, Jim.
+```
+
+In the VTT every caption carries the standard voice tag, `<v Speaker 1>`. For JSON with `speaker`, `startSec`, `endSec` and `text`, call `run-sync-get-dataset-items` instead of `run-sync` and read `segments`.
+
+- **Price:** $0.008 per minute of speech in all, plus $0.002 per call.
+- **How long:** this 28-minute interview was back in 127 seconds. Above about 45 minutes, start it with `/runs`, because one call waits five minutes at most.
+- **How right:** on five recordings with known speakers, 33 minutes, 96 to 99 of 100 words went to the right person. Up to eight voices.
+- **What the old model could and this cannot:** it matched voices with samples you sent and used the real names. Here they are Speaker 1, Speaker 2 and so on.
+- **Where it slips:** a voice over music can count as a second person, and where two talk at once it names one.
 
 ## Am I affected?
 
@@ -84,7 +117,7 @@ How right the words are: NASA publishes its own captions for two films we ran, 5
 ## When something else is better
 
 - **You need the text only, no times.** Change the model to `gpt-transcribe` and stay with OpenAI. That is the smallest step.
-- **You need to know who is speaking.** This tool has no speaker names. Take one that has speaker labels.
+- **You need the speakers by their names.** You get Speaker 1 and Speaker 2, not Anna and Ben.
 - **You need a time for every single word** in your own code. You get times per segment here.
 - **You need an English translation.** `/v1/audio/translations` has no counterpart here; you get the language that is spoken.
 - **The recording must not leave your computer.** Run [Whisper](https://github.com/openai/whisper) yourself. It is open source and writes SRT and VTT. Here the audio goes to Apify and to Cloudflare Workers AI.

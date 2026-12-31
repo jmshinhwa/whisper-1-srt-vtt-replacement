@@ -25,7 +25,7 @@ Read in OpenAI's documentation on December 30, 2026: [deprecations](https://deve
 | Start and end times | segment and word | no | segment |
 | Who is speaking | no | no | yes, on request |
 | Largest file | 25 MB | 25 MB | 300 MB, 4 hours |
-| Price per minute | $0.006 | $0.0045 | $0.0025 per minute of speech, plus $0.001 per call. With speakers $0.008, plus $0.002 per call |
+| Price per minute | $0.006 | $0.0045 | $0.0025 per minute of speech, plus $0.001 per call. With speakers $0.005, plus $0.002 per call |
 
 `gpt-4o-transcribe`, `gpt-4o-mini-transcribe`, `gpt-4o-transcribe-diarize` and the `/v1/audio/translations` endpoint end on the same day.
 
@@ -55,7 +55,7 @@ curl -X POST \
 
 In the VTT every caption carries the standard voice tag, `<v Speaker 1>`. For JSON with `speaker`, `startSec`, `endSec` and `text`, call `run-sync-get-dataset-items` instead of `run-sync` and read `segments`.
 
-- **Price:** $0.008 per minute of speech in all, plus $0.002 per call.
+- **Price:** $0.005 per minute of speech in all, plus $0.002 per call.
 - **How long:** this 28-minute interview was back in 127 seconds. Above about 45 minutes, start it with `/runs`, because one call waits five minutes at most.
 - **How right:** on five recordings with known speakers, 33 minutes, 96 to 99 of 100 words went to the right person. Up to eight voices.
 - **What the old model could and this cannot:** it matched voices with samples you sent and used the real names. Here they are Speaker 1, Speaker 2 and so on.
